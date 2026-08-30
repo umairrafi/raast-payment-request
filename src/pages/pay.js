@@ -11,6 +11,25 @@ function formatPkr(text) {
   }).format(num);
 }
 
+function svgToDataUrl(svg) {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+function svgToPngDataUrl(svg, size = 560) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      canvas.getContext("2d").drawImage(img, 0, 0, size, size);
+      resolve(canvas.toDataURL("image/png"));
+    };
+    img.onerror = reject;
+    img.src = svgToDataUrl(svg);
+  });
+}
+
 export function renderPay(slug) {
   return `
     <div class="page narrow">
@@ -86,7 +105,7 @@ export async function bindPay(root, slug) {
   const toast = root.querySelector("#pay-toast");
   const noteInput = root.querySelector("#pay-note");
 
-  let state = { qrPng: "", amount: "", note: "" };
+  let state = { qrSvg: "", qrDisplay: "", amount: "", note: "" };
 
   function showToast(msg) {
     toast.textContent = msg;
@@ -107,8 +126,9 @@ export async function bindPay(root, slug) {
 
     try {
       const result = await apiPost(`/api/merchants/${slug}/qr`, { amount });
-      state = { qrPng: result.qrPng, amount, note };
-      qrImg.src = result.qrPng;
+      const displayUrl = svgToDataUrl(result.qrSvg);
+      state = { qrSvg: result.qrSvg, qrDisplay: displayUrl, amount, note };
+      qrImg.src = displayUrl;
       amountDisplay.textContent = result.amountFormatted;
       amountDisplay.classList.remove("hidden");
       qrWrap.classList.remove("hidden");
@@ -121,13 +141,18 @@ export async function bindPay(root, slug) {
     }
   });
 
-  root.querySelector("#btn-png").addEventListener("click", () => {
-    if (!state.qrPng) return;
-    const a = document.createElement("a");
-    a.href = state.qrPng;
-    a.download = `${slug}-${state.amount}.png`;
-    a.click();
-    showToast("PNG downloaded");
+  root.querySelector("#btn-png").addEventListener("click", async () => {
+    if (!state.qrSvg) return;
+    try {
+      const png = await svgToPngDataUrl(state.qrSvg);
+      const a = document.createElement("a");
+      a.href = png;
+      a.download = `${slug}-${state.amount}.png`;
+      a.click();
+      showToast("PNG downloaded");
+    } catch {
+      showToast("Download failed");
+    }
   });
 
   root.querySelector("#btn-whatsapp").addEventListener("click", async () => {
