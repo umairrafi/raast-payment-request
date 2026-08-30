@@ -14,7 +14,14 @@ function parseRoute() {
   if (parts.length === 0) return { name: "home" };
   if (parts[0] === "register") return { name: "register" };
   if (parts[0] === "demo") return { name: "demo" };
-  if (parts[0] === "pay" && parts[1]) return { name: "pay", slug: parts[1] };
+  if (parts[0] === "pay" && parts[1]) {
+    return {
+      name: "pay",
+      slug: parts[1],
+      amount: params.get("amount") || "",
+      ref: params.get("ref") || "",
+    };
+  }
   if (parts[0] === "merchant" && parts[1]) {
     return { name: "merchant", slug: parts[1], isNew: params.get("new") === "1" };
   }
@@ -37,7 +44,10 @@ async function render() {
       break;
     case "pay":
       app.innerHTML = renderPay(route.slug);
-      await bindPay(app, route.slug);
+      await bindPay(app, route.slug, {
+        amount: route.amount,
+        ref: route.ref,
+      });
       break;
     case "merchant":
       app.innerHTML = renderMerchant(route.slug, route.isNew);

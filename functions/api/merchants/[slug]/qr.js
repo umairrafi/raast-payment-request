@@ -31,6 +31,7 @@ export async function onRequestPost(context) {
 
   const amount = String(body.amount || "").trim();
   const expiry = body.expiry ? String(body.expiry).trim() : undefined;
+  const note = body.note ? String(body.note).trim().slice(0, 30) : "";
 
   if (!amount) {
     return error("Amount is required.");
@@ -48,8 +49,14 @@ export async function onRequestPost(context) {
   }
 
   try {
-    const options = { iban: row.iban, amount };
+    const options = {
+      iban: row.iban,
+      amount,
+      scheme: "30",
+      fiName: row.account_display_name,
+    };
     if (expiry) options.expiry = expiry;
+    if (note) options.particulars = note;
 
     const qrSvg = await createRaastQrSvg(options, { width: 560, margin: 2 });
 

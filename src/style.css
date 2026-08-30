@@ -160,6 +160,18 @@ body {
   margin-bottom: 0.35rem;
 }
 
+.scan-help--open {
+  margin-top: 1rem;
+  width: 100%;
+  text-align: left;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.scan-help--open p {
+  margin: 0 0 0.35rem;
+}
+
 .qr-panel {
   display: flex;
   flex-direction: column;

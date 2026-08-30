@@ -45,8 +45,8 @@ export function renderHome() {
             <p>IBAN stays on the server. Your public page shows merchant name and account title only.</p>
           </article>
           <article class="feature-card">
-            <h3>Live QR</h3>
-            <p>Amount-specific Raast QR — customer does not retype IBAN or amount in the banking app.</p>
+            <h3>Camera + bank app</h3>
+            <p>Camera QR opens the pay page with app picker. Raast QR still works when scanned inside HBL, JazzCash, etc.</p>
           </article>
           <article class="feature-card">
             <h3>Download & WhatsApp</h3>

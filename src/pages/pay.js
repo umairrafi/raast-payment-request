@@ -65,26 +65,20 @@ export function renderPay(slug) {
             <button type="button" id="btn-whatsapp" class="btn">Copy for WhatsApp</button>
           </div>
           <p id="pay-toast" class="toast hidden"></p>
-          <details class="scan-help">
-            <summary>How to scan (important)</summary>
-            <ul>
-              <li><strong>Do not</strong> use your phone’s default Camera app — it cannot read Raast payment QRs.</li>
-              <li>Open your <strong>banking app</strong> (HBL, Meezan, UBL, etc.) or JazzCash / Easypaisa.</li>
-              <li>Go to <strong>Raast</strong> or <strong>Scan QR</strong> inside that app, then scan here.</li>
-              <li>The app should pre-fill amount and show the account title — verify <strong id="pay-scan-name"></strong> before paying.</li>
-              <li>Your IBAN must be <strong>Raast-enabled</strong> for receiving P2P payments (check with your bank).</li>
-            </ul>
-          </details>
+          <div class="scan-help scan-help--open">
+            <p><strong>One scan.</strong> Use your phone camera or your bank app scanner.</p>
+            <p class="hint">Your phone should offer banking apps (HBL, JazzCash, Meezan, etc.). Pick one, verify account title <strong id="pay-scan-name"></strong>, then confirm payment.</p>
+          </div>
         </section>
 
-        <p class="privacy">No IBAN is shown on this page. Scan the QR with your Raast-enabled app and verify the account title before paying.</p>
+        <p class="privacy">No IBAN is shown on this page. Raast scheme 30 — SBP P2P standard.</p>
       </div>
       <div id="pay-error" class="status status--error hidden"></div>
     </div>
   `;
 }
 
-export async function bindPay(root, slug) {
+export async function bindPay(root, slug, routeOpts = {}) {
   const loading = root.querySelector("#pay-loading");
   const content = root.querySelector("#pay-content");
   const errEl = root.querySelector("#pay-error");
@@ -105,8 +99,7 @@ export async function bindPay(root, slug) {
   root.querySelector("#pay-merchant-name").textContent = shop.merchantName;
   root.querySelector("#pay-account-name").textContent = shop.accountDisplayName;
   root.querySelector("#pay-label").textContent = shop.paymentLabel;
-  const scanName = root.querySelector("#pay-scan-name");
-  if (scanName) scanName.textContent = shop.accountDisplayName;
+  root.querySelector("#pay-scan-name").textContent = shop.accountDisplayName;
 
   const form = root.querySelector("#pay-form");
   const status = root.querySelector("#pay-status");
@@ -115,9 +108,13 @@ export async function bindPay(root, slug) {
   const qrImg = root.querySelector("#pay-qr");
   const actions = root.querySelector("#pay-actions");
   const toast = root.querySelector("#pay-toast");
+  const amountInput = root.querySelector("#pay-amount");
   const noteInput = root.querySelector("#pay-note");
 
-  let state = { qrSvg: "", qrDisplay: "", amount: "", note: "" };
+  if (routeOpts.amount) amountInput.value = routeOpts.amount;
+  if (routeOpts.ref) noteInput.value = routeOpts.ref;
+
+  let state = { qrSvg: "", amount: "", note: "" };
 
   function showToast(msg) {
     toast.textContent = msg;
@@ -125,28 +122,32 @@ export async function bindPay(root, slug) {
     setTimeout(() => toast.classList.add("hidden"), 2200);
   }
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const amount = root.querySelector("#pay-amount").value.trim();
-    const note = noteInput.value.trim();
-
+  async function generateQr(amount, note) {
     status.classList.remove("hidden");
     status.className = "status status--loading";
     status.textContent = "Generating QR…";
     qrWrap.classList.add("hidden");
     actions.classList.add("hidden");
 
+    const result = await apiPost(`/api/merchants/${slug}/qr`, {
+      amount,
+      note: note || undefined,
+    });
+
+    state = { qrSvg: result.qrSvg, amount, note };
+    qrImg.src = svgToDataUrl(result.qrSvg);
+    amountDisplay.textContent = result.amountFormatted;
+    amountDisplay.classList.remove("hidden");
+    qrWrap.classList.remove("hidden");
+    actions.classList.remove("hidden");
+    status.className = "status status--ok";
+    status.textContent = "Scan once — camera or bank app — then choose your banking app if asked.";
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
     try {
-      const result = await apiPost(`/api/merchants/${slug}/qr`, { amount });
-      const displayUrl = svgToDataUrl(result.qrSvg);
-      state = { qrSvg: result.qrSvg, qrDisplay: displayUrl, amount, note };
-      qrImg.src = displayUrl;
-      amountDisplay.textContent = result.amountFormatted;
-      amountDisplay.classList.remove("hidden");
-      qrWrap.classList.remove("hidden");
-      actions.classList.remove("hidden");
-      status.className = "status status--ok";
-      status.textContent = "Scan with your Raast-enabled banking app.";
+      await generateQr(amountInput.value.trim(), noteInput.value.trim());
     } catch (err) {
       status.className = "status status--error";
       status.textContent = err.message || "Could not generate QR.";
@@ -171,7 +172,7 @@ export async function bindPay(root, slug) {
     const lines = [
       `Please pay ${formatPkr(state.amount)} to ${shop.merchantName}.`,
       `Account title: ${shop.accountDisplayName}`,
-      "Scan the attached QR in your banking app.",
+      "Scan the attached QR with your phone camera or banking app.",
     ];
     if (state.note) lines.push(`Ref: ${state.note}`);
     lines.push("Verify the account title before sending.");
@@ -182,4 +183,14 @@ export async function bindPay(root, slug) {
       showToast("Copy failed");
     }
   });
+
+  if (routeOpts.amount) {
+    try {
+      await generateQr(routeOpts.amount, routeOpts.ref || "");
+    } catch (err) {
+      status.classList.remove("hidden");
+      status.className = "status status--error";
+      status.textContent = err.message || "Could not load payment.";
+    }
+  }
 }
