@@ -1,4 +1,4 @@
-import { createRaastQrDataUrl, createRaastQrSvg } from "pakpay-qr";
+import { createRaastQrPngBuffer, createRaastQrSvg } from "pakpay-qr";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -12,6 +12,17 @@ function json(data, status = 200) {
 
 function error(message, status = 400) {
   return json({ error: message }, status);
+}
+
+/** Workers have no canvas — build data URL from PNG bytes instead. */
+function pngBufferToDataUrl(buf) {
+  const bytes = new Uint8Array(buf);
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return `data:image/png;base64,${btoa(binary)}`;
 }
 
 export async function onRequestPost(context) {
@@ -51,10 +62,11 @@ export async function onRequestPost(context) {
     const options = { iban: row.iban, amount };
     if (expiry) options.expiry = expiry;
 
-    const [qrPng, qrSvg] = await Promise.all([
-      createRaastQrDataUrl(options, { width: 560, margin: 2 }),
+    const [pngBuffer, qrSvg] = await Promise.all([
+      createRaastQrPngBuffer(options, { width: 560, margin: 2 }),
       createRaastQrSvg(options, { width: 560, margin: 2 }),
     ]);
+    const qrPng = pngBufferToDataUrl(pngBuffer);
 
     const num = Number(amount.replace(/,/g, ""));
     const amountFormatted = new Intl.NumberFormat("en-PK", {
