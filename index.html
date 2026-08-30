@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Generate a Raast payment request QR from a Pakistani IBAN — download PNG or SVG, copy for WhatsApp. Client-side only."
+      content="PakPay — Raast QR for shops. Register once, share a pay page. Customers scan without seeing your IBAN."
     />
-    <title>Raast Pay Request</title>
+    <title>PakPay — Raast QR for shops</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -17,94 +17,7 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <div class="page">
-      <header class="header">
-        <p class="eyebrow">Client-side · No sign-up</p>
-        <h1>Raast Pay Request</h1>
-        <p class="lede">
-          Reply with a scannable QR instead of a wall of digits. Enter IBAN and amount —
-          download or share in one click.
-        </p>
-      </header>
-
-      <main class="layout">
-        <section class="panel form-panel">
-          <form id="pay-form" novalidate>
-            <label class="field">
-              <span>Pakistani IBAN <em>required</em></span>
-              <input
-                id="iban"
-                name="iban"
-                type="text"
-                inputmode="text"
-                autocomplete="off"
-                spellcheck="false"
-                placeholder="PK00XXXX0000000000000000"
-              />
-            </label>
-
-            <label class="field">
-              <span>Amount (PKR) <em>required</em></span>
-              <input
-                id="amount"
-                name="amount"
-                type="text"
-                inputmode="decimal"
-                placeholder="2500 or 2500.50"
-              />
-            </label>
-
-            <label class="field">
-              <span>Reference / note <em>optional</em></span>
-              <input
-                id="note"
-                name="note"
-                type="text"
-                maxlength="120"
-                placeholder="Order #1042, invoice, support ticket…"
-              />
-            </label>
-
-            <label class="field">
-              <span>Expiry date <em>optional</em></span>
-              <input id="expiry" name="expiry" type="date" />
-              <small class="hint">Encoded in QR only — not all banking apps enforce it.</small>
-            </label>
-          </form>
-
-          <p class="privacy">Your IBAN never leaves this browser.</p>
-        </section>
-
-        <section class="panel qr-panel">
-          <div id="status" class="status status--idle">
-            Enter a valid IBAN and amount to generate a QR.
-          </div>
-
-          <div id="amount-display" class="amount-display hidden"></div>
-
-          <div id="qr-wrap" class="qr-wrap hidden">
-            <img id="qr-image" alt="Raast payment QR code" width="280" height="280" />
-          </div>
-
-          <div id="actions" class="actions hidden">
-            <button type="button" id="btn-png" class="btn btn-primary">Download PNG</button>
-            <button type="button" id="btn-svg" class="btn">Download SVG</button>
-            <button type="button" id="btn-whatsapp" class="btn">Copy for WhatsApp</button>
-          </div>
-
-          <p id="toast" class="toast hidden" role="status"></p>
-        </section>
-      </main>
-
-      <footer class="footer">
-        <p>
-          Generates P2P Raast QR codes using
-          <a href="https://github.com/umairrafi/pakpay-qr" target="_blank" rel="noopener">pakpay-qr</a>
-          (MIT). Not affiliated with State Bank of Pakistan or Raast Payments Pakistan.
-          Scan with your banking app and always verify the account title before sending.
-        </p>
-      </footer>
-    </div>
+    <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

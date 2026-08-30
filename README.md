@@ -1,37 +1,27 @@
-# Raast Payment Request
+# PakPay — Raast QR for shops
 
-Client-side web app: generate a Raast P2P QR from a Pakistani IBAN + amount, download PNG/SVG, or copy a WhatsApp-ready message.
+Merchant registration + **public pay pages** where customers never see your IBAN.
 
-Built with [`pakpay-qr`](https://github.com/umairrafi/pakpay-qr). Separate from career/portfolio work.
+**Live:** https://raast-payment-request.pages.dev
 
-**Live app (after Cloudflare secrets):** https://raast-payment-request.pages.dev — see [DEPLOY.md](./DEPLOY.md)
+## For merchants
 
-## Disclaimer
+1. **[Register your shop](https://raast-payment-request.pages.dev/#/register)** — name, account title, IBAN (stored once, server-side)
+2. Share your link: `https://raast-payment-request.pages.dev/#/pay/your-shop`
+3. Customers enter amount → scan QR → pay via Raast
 
-Independent tool — not affiliated with State Bank of Pakistan or Raast Payments Pakistan. P2P QR only; no payment processing.
+## For customers
 
-## Run locally
+Open the shop link. You see **shop name** and **account title** only — not the IBAN. Scan the QR in your banking app and verify the account title before paying.
 
-```bash
-cd raast-payment-request
-npm install
-npm run dev
-```
+## Stack
 
-## Build
+- **Frontend:** Vite
+- **QR library:** [pakpay-qr](https://github.com/umairrafi/pakpay-qr)
+- **Backend:** Cloudflare Pages Functions + D1
 
-```bash
-npm run build
-npm run preview
-```
+See [DEPLOY.md](./DEPLOY.md) for D1 setup.
 
-## Features
+## License
 
-- Live Raast QR preview (IBAN + amount + optional expiry)
-- Download PNG / SVG
-- Copy WhatsApp payment message
-- All processing in the browser — IBAN never sent to a server
-
-## Cursor prompt
-
-See `PROMPT.md` for the scaffold prompt used to create this app.
+MIT

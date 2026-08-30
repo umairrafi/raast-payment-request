@@ -1,24 +1,72 @@
-# Deploy — Cloudflare Pages
+# Deploy — PakPay (Raast merchant pages)
 
+**Live:** https://raast-payment-request.pages.dev  
 **Repo:** https://github.com/umairrafi/raast-payment-request
 
-## One-time: add GitHub secrets
+## What’s new
 
-Use the **same values** as your portfolio repo (`muhammad-umair-portfolio`):
+- **Merchant registration** — IBAN stored server-side (Cloudflare D1)
+- **Public pay page** `/pay/your-shop` — shows shop name + account title only, **no IBAN**
+- **Server-side QR** — amount → QR via API (IBAN never sent to customer browser)
 
-https://github.com/umairrafi/raast-payment-request/settings/secrets/actions
+---
 
-| Secret | Source |
+## One-time: D1 database
+
+```bash
+cd raast-payment-request
+npx wrangler login
+npx wrangler d1 create raast-merchants
+```
+
+Copy the `database_id` from the output.
+
+### GitHub secret
+
+Add to https://github.com/umairrafi/raast-payment-request/settings/secrets/actions
+
+| Secret | Value |
 |--------|--------|
-| `CLOUDFLARE_API_TOKEN` | [Cloudflare API tokens](https://dash.cloudflare.com/profile/api-tokens) — Pages Edit |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → Workers & Pages → right panel |
+| `CLOUDFLARE_API_TOKEN` | (same as portfolio) |
+| `CLOUDFLARE_ACCOUNT_ID` | (same as portfolio) |
+| `D1_DATABASE_ID` | from `wrangler d1 create` |
+
+### Apply migrations locally (optional)
+
+```bash
+# Paste database_id into wrangler.toml first
+npx wrangler d1 migrations apply raast-merchants --remote
+```
+
+---
 
 ## Deploy
 
-Push to `main` or run **Actions → Deploy to Cloudflare Pages → Run workflow**.
+Push to `main` or **Actions → Deploy to Cloudflare Pages → Run workflow**.
 
-## Live URL (after deploy)
+---
 
-https://raast-payment-request.pages.dev
+## Routes
 
-(Custom domain optional in Cloudflare Pages settings.)
+| URL | Who |
+|-----|-----|
+| `/#/` | Landing |
+| `/#/register` | Merchant signup (IBAN entered once) |
+| `/#/pay/ali-grocery` | **Customer** — amount + QR, no IBAN shown |
+| `/#/merchant/ali-grocery` | **Merchant** dashboard — copy share link |
+
+---
+
+## Local dev
+
+```bash
+npm install
+npm run build
+npx wrangler pages dev dist --compatibility-flags=nodejs_compat
+```
+
+Requires `database_id` in `wrangler.toml` and local D1:
+
+```bash
+npx wrangler d1 migrations apply raast-merchants --local
+```
