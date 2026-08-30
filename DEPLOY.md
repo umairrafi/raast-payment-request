@@ -19,17 +19,7 @@ npx wrangler login
 npx wrangler d1 create raast-merchants
 ```
 
-Copy the `database_id` from the output.
-
-### GitHub secret
-
-Add to https://github.com/umairrafi/raast-payment-request/settings/secrets/actions
-
-| Secret | Value |
-|--------|--------|
-| `CLOUDFLARE_API_TOKEN` | (same as portfolio) |
-| `CLOUDFLARE_ACCOUNT_ID` | (same as portfolio) |
-| `D1_DATABASE_ID` | from `wrangler d1 create` |
+Copy the `database_id` from the output, then add GitHub secret **`D1_DATABASE_ID`**. Re-run deploy (push to `main` or Actions → Run workflow) — registration will work after that.
 
 ### Apply migrations locally (optional)
 
