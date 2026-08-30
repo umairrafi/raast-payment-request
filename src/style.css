@@ -137,6 +137,29 @@ body {
   color: var(--muted);
 }
 
+.scan-help {
+  margin-top: 1rem;
+  width: 100%;
+  text-align: left;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.scan-help summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.scan-help ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.scan-help li {
+  margin-bottom: 0.35rem;
+}
+
 .qr-panel {
   display: flex;
   flex-direction: column;

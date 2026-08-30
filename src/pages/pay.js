@@ -65,6 +65,16 @@ export function renderPay(slug) {
             <button type="button" id="btn-whatsapp" class="btn">Copy for WhatsApp</button>
           </div>
           <p id="pay-toast" class="toast hidden"></p>
+          <details class="scan-help">
+            <summary>How to scan (important)</summary>
+            <ul>
+              <li><strong>Do not</strong> use your phone’s default Camera app — it cannot read Raast payment QRs.</li>
+              <li>Open your <strong>banking app</strong> (HBL, Meezan, UBL, etc.) or JazzCash / Easypaisa.</li>
+              <li>Go to <strong>Raast</strong> or <strong>Scan QR</strong> inside that app, then scan here.</li>
+              <li>The app should pre-fill amount and show the account title — verify <strong id="pay-scan-name"></strong> before paying.</li>
+              <li>Your IBAN must be <strong>Raast-enabled</strong> for receiving P2P payments (check with your bank).</li>
+            </ul>
+          </details>
         </section>
 
         <p class="privacy">No IBAN is shown on this page. Scan the QR with your Raast-enabled app and verify the account title before paying.</p>
@@ -95,6 +105,8 @@ export async function bindPay(root, slug) {
   root.querySelector("#pay-merchant-name").textContent = shop.merchantName;
   root.querySelector("#pay-account-name").textContent = shop.accountDisplayName;
   root.querySelector("#pay-label").textContent = shop.paymentLabel;
+  const scanName = root.querySelector("#pay-scan-name");
+  if (scanName) scanName.textContent = shop.accountDisplayName;
 
   const form = root.querySelector("#pay-form");
   const status = root.querySelector("#pay-status");
