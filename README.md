@@ -2,7 +2,9 @@
 
 Client-side web app: generate a Raast P2P QR from a Pakistani IBAN + amount, download PNG/SVG, or copy a WhatsApp-ready message.
 
-Built with [`pakpay-qr`](../pakpay-qr/). Separate from career/portfolio work.
+Built with [`pakpay-qr`](https://github.com/umairrafi/pakpay-qr). Separate from career/portfolio work.
+
+**Live app (after Cloudflare secrets):** https://raast-payment-request.pages.dev — see [DEPLOY.md](./DEPLOY.md)
 
 ## Disclaimer
 
