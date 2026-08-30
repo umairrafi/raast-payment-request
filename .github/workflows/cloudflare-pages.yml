@@ -36,7 +36,9 @@ jobs:
       - name: Apply D1 migrations
         run: |
           if [ -n "${{ secrets.D1_DATABASE_ID }}" ]; then
-            npx wrangler d1 migrations apply raast-merchants --remote
+            npx wrangler d1 migrations apply raast-merchants --remote || {
+              echo "::warning::D1 migration failed. Ensure CLOUDFLARE_API_TOKEN includes D1 Edit for this account, then run: npm run db:migrate"
+            }
           fi
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

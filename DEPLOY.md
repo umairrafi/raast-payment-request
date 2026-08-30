@@ -19,13 +19,25 @@ npx wrangler login
 npx wrangler d1 create raast-merchants
 ```
 
-Copy the `database_id` from the output, then add GitHub secret **`D1_DATABASE_ID`**. Re-run deploy (push to `main` or Actions → Run workflow) — registration will work after that.
+Copy the `database_id` from the output, then add GitHub secret **`D1_DATABASE_ID`**. Re-run deploy (push to `main` or Actions → Run workflow).
 
-### Apply migrations locally (optional)
+### API token permissions
+
+Your **`CLOUDFLARE_API_TOKEN`** must include (same Cloudflare account as Pages):
+
+| Permission | Access |
+|------------|--------|
+| **Account → D1** | Edit |
+| **Account → Cloudflare Pages** | Edit |
+
+Create or edit at [Cloudflare API tokens](https://dash.cloudflare.com/profile/api-tokens). A **Pages-only** token will deploy the site but fail D1 migrations with error `7403`.
+
+### Apply migrations locally (if CI migration fails)
 
 ```bash
-# Paste database_id into wrangler.toml first
-npx wrangler d1 migrations apply raast-merchants --remote
+# Add database_id to wrangler.toml under [[d1_databases]], then:
+npx wrangler login
+npm run db:migrate
 ```
 
 ---
